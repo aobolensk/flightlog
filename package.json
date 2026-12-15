@@ -1,0 +1,19 @@
+{
+  "name": "flightlog",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "prebuild": "node scripts/airline-logos.js",
+    "build": "esbuild src/app.js src/styles/app.css --bundle --charset=utf8 --loader:.webp=dataurl --outdir=dist",
+    "dev": "npm run build -- --watch --sourcemap",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.0",
+    "simple-icons": "16.41.0",
+    "soaring-symbols": "0.6.5"
+  }
+}

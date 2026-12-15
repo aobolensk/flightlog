@@ -1,0 +1,211 @@
+.hero {
+  height: clamp(392px, 32vw, 540px);
+  position: relative;
+  isolation: isolate;
+  background: #0c1320;
+  overflow: hidden;
+  color: white;
+  --dim: #c6ccd6;
+}
+.map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.map canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: pinch-zoom;
+}
+.map canvas.dragging {
+  cursor: grabbing;
+}
+.hero:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #0d0f1314 60%, #0d0f1340 78%, var(--bg) 100%),
+    linear-gradient(105deg, #0c1019be, #0c101900 35%);
+}
+.light .hero:after {
+  background:
+    linear-gradient(180deg, transparent 85%, var(--bg)),
+    linear-gradient(110deg, #090e19bd, transparent 44%);
+}
+.mapbar {
+  position: relative;
+  padding-top: 30px;
+  pointer-events: none;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+}
+.mapbar button,
+.mapbar .drop,
+.mapbar .controls {
+  pointer-events: auto;
+}
+.hero h1 {
+  text-shadow: 0 2px 14px #0006;
+}
+.demo {
+  margin-top: 11px;
+  color: #bfcbdb;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 6px;
+}
+.demo:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.demo:hover {
+  color: white;
+}
+.period {
+  gap: 9px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.hero :is(.btn, .drop, .circle, .group) {
+  background: #1b222cd6;
+  backdrop-filter: blur(14px);
+  border: 1px solid #ffffff24;
+  box-shadow: 0 2px 6px #0002;
+}
+.hero .drop,
+.hero .btn {
+  min-height: 38px;
+  border-radius: 13px;
+  padding: 8px 13px;
+  font-size: 14px;
+}
+.hero .drop svg:last-child {
+  opacity: 0.68;
+}
+.controls {
+  display: grid;
+  gap: 10px;
+  justify-items: end;
+}
+.controls .circle,
+.controls .group,
+.period .circle {
+  border-radius: 13px;
+}
+.group {
+  display: grid;
+  overflow: hidden;
+}
+.group button {
+  width: 38px;
+  height: 38px;
+}
+.group button + button {
+  border-top: 1px solid #ffffff24;
+}
+.hero :is(.btn, .drop, .circle, .group button):hover {
+  background: #364152;
+}
+.fullmap {
+  height: calc(100dvh - var(--head));
+}
+.fullmap:after {
+  background: linear-gradient(115deg, #090e196e, transparent 35%);
+}
+.maplabel {
+  background: #0e1119f5;
+  pointer-events: none;
+  box-shadow: 0 5px 16px #0006;
+  border: 1px solid #ffffff22;
+  position: absolute;
+  z-index: 3;
+  max-width: 210px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: white;
+  font-size: 13px;
+}
+.maplabel small {
+  color: #aeb5c0;
+}
+.key {
+  position: absolute;
+  bottom: 24px;
+  display: flex;
+  gap: 14px;
+  z-index: 2;
+  background: #111720cd;
+  backdrop-filter: blur(16px);
+  padding: 11px 16px;
+  border: 1px solid #fff2;
+  border-radius: 14px;
+  font-size: 13px;
+  left: var(--gutter);
+  align-items: center;
+  max-width: 90%;
+  flex-wrap: wrap;
+}
+.hero:not(.fullmap) .map canvas {
+  touch-action: pan-y pinch-zoom;
+}
+.mini .map canvas {
+  cursor: default;
+}
+.hero .key .link {
+  color: var(--accent);
+}
+.light .fullmap:after {
+  background: linear-gradient(115deg, #090e196e, transparent 35%);
+}
+.key .good {
+  color: #69deaf;
+}
+.key .bad {
+  color: #ff8583;
+}
+.key .muted {
+  color: #c3cdda;
+}
+.hero:not(.fullmap) .key {
+  bottom: 38px;
+  pointer-events: none;
+  padding: 7px 12px;
+  font-size: 12px;
+  gap: 5px 14px;
+}
+.planned-key,
+.density-key,
+.density-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.planned-key:before {
+  content: '';
+  width: 23px;
+  border-top: 2px dashed currentColor;
+}
+.density-key i {
+  width: 62px;
+  height: 6px;
+  border-radius: 6px;
+}
+@media (max-width: 600px) {
+  .fullmap .key {
+    font-size: 12px;
+    padding: 8px 12px;
+    gap: 7px 10px;
+  }
+  .density-key i {
+    width: 44px;
+  }
+}

@@ -1,0 +1,147 @@
+.btn,
+.circle,
+.drop,
+.input,
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  border-radius: 12px;
+  background: var(--button);
+  border: 1px solid var(--line);
+  min-height: 40px;
+  padding: 9px 14px;
+  font-weight: 550;
+  font-size: 14px;
+  max-width: 100%;
+}
+.circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 0;
+  flex-shrink: 0;
+}
+.primary {
+  color: #181411;
+  background: var(--accent);
+  border-color: transparent;
+  font-weight: 650;
+}
+.link {
+  font-size: 14px;
+  gap: 4px;
+  white-space: nowrap;
+}
+.subtle {
+  color: var(--dim);
+}
+.muted {
+  color: var(--dim);
+  font-weight: 450;
+}
+.danger {
+  color: var(--negative);
+}
+.drop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.drop select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+.drop:focus-within {
+  outline: 2px solid var(--accent);
+}
+select option {
+  background: var(--panel);
+  color: var(--fg);
+}
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  font-weight: 450;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  cursor: pointer;
+  margin: 0;
+}
+textarea {
+  resize: vertical;
+  min-height: 82px;
+}
+.field {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 550;
+  min-width: 0;
+}
+.tabs {
+  gap: 3px;
+  border-radius: 12px;
+  padding: 4px;
+  background: var(--button);
+  max-width: 100%;
+}
+.tabs button {
+  font-size: 14px;
+  border-radius: 9px;
+  padding: 7px 12px;
+  color: var(--dim);
+  flex: 1;
+  white-space: nowrap;
+}
+.tabs .active {
+  background: var(--panel);
+  color: var(--fg);
+  box-shadow: 0 2px 6px #0001;
+}
+dialog .tabs .active {
+  background: var(--button);
+}
+@media (hover: hover) {
+  :is(
+    .nav button,
+    .circle,
+    .btn,
+    .tabs button,
+    .drop,
+    .flight,
+    .rank,
+    .choice,
+    .record,
+    .table-row
+  ):hover {
+    background-color: color-mix(in srgb, var(--fg) 10%, transparent);
+  }
+  .primary:hover {
+    background: color-mix(in srgb, var(--accent), white 16%);
+  }
+  .link:hover,
+  .brand:hover,
+  .swatch:hover {
+    opacity: 0.8;
+  }
+}

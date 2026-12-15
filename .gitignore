@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+
+# Local flight logs and track files.
+*.[cC][sS][vV]
+*.[gG][pP][xX]
+*.[kK][mM][lL]
