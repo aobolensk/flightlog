@@ -12,7 +12,7 @@
     "test": "node --test"
   },
   "devDependencies": {
-    "esbuild": "0.28.0",
+    "esbuild": "0.28.1",
     "simple-icons": "16.41.0",
     "soaring-symbols": "0.6.5"
   }
