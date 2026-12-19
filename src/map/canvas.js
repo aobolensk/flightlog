@@ -2,7 +2,7 @@ import { prefs } from '../state.js'
 import { earth, world } from './background.js'
 import { airportLabel } from '../core/directory.js'
 import { rad, wrapLon } from '../core/geometry.js'
-import { distance, geoLabels, num, statuses, tr } from '../i18n.js'
+import { dateLabel, distance, geoLabels, num, statuses, tr } from '../i18n.js'
 import { esc } from '../escape.js'
 
 function separate(points, offset, span) {
@@ -199,7 +199,7 @@ export function mapView(root, { lines, pins }, onSelect) {
       if (x < -15 || x > w + 15 || y < -15 || y > h + 15) continue
       const r = hover?.code === pin.code ? 7 : mini || pin.count > 5 ? 5 : 3.8
       boxes.push([x - r - 2, y - r - 2, x + r + 2, y + r + 2])
-      targets.push({ code: pin.code, x, y })
+      targets.push({ code: pin.code, pin, x, y })
       c.beginPath()
       c.arc(x, y, r, 0, Math.PI * 2)
       c.fillStyle = '#fff'
@@ -317,9 +317,14 @@ export function mapView(root, { lines, pins }, onSelect) {
         tip.hidden = !hover
         canvas.style.cursor = hover ? 'pointer' : 'grab'
         if (hover) {
-          const { code, line } = hover
+          const { code, line, pin } = hover
           if (code) {
-            tip.innerHTML = `<b>${code}</b><br><small>${esc(airportLabel(code))}</small>`
+            const recent = pin.recent
+              .map(({ from, to, date }) => `${esc(from)} -&gt; ${esc(to)}, ${esc(dateLabel(date))}`)
+              .join('<br>') + (pin.count > 3 ? '<br>...' : '')
+            tip.innerHTML =
+              `<b>${esc(code)}</b><br><small>${esc(airportLabel(code))}</small>` +
+              `<div class="mapflights">${num(pin.count)} ${esc(tr('flightCount'))}<br>${recent}</div>`
           } else {
             const info = [distance(line.f.km)]
             if (line.planned) info.push(tr('upcoming'))

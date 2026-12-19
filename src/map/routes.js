@@ -54,8 +54,11 @@ export function mapData(flights, now = Date.now()) {
   for (const f of flights) {
     for (const code of [f.from, f.to]) {
       if (!airport(code)) continue
-      if (!nodes.has(code)) nodes.set(code, { code, pos: point(airport(code)), count: 0 })
-      nodes.get(code).count++
+      if (!nodes.has(code))
+        nodes.set(code, { code, pos: point(airport(code)), count: 0, recent: [] })
+      const node = nodes.get(code)
+      node.count++
+      node.recent.push({ from: f.from, to: f.to, date: f.date })
     }
     if (!f.track && !(f.a && f.b)) continue
     const count = (counts.get(f.route) || 0) + 1
@@ -92,5 +95,7 @@ export function mapData(flights, now = Date.now()) {
     }
   }
   const pins = [...nodes.values()].sort((a, b) => a.code.localeCompare(b.code, 'en'))
+  for (const pin of pins)
+    pin.recent = pin.recent.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)
   return { pins, lines, max, upcoming }
 }

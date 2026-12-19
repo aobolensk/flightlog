@@ -137,6 +137,12 @@
 .maplabel small {
   color: #aeb5c0;
 }
+.mapflights {
+  color: #d7dfeb;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 3px;
+}
 .key {
   position: absolute;
   bottom: 24px;
