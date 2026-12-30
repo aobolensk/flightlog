@@ -1,4 +1,4 @@
-import { drill, metric, navigate, render, renderItinerary } from './render.js'
+import { drill, landingView, metric, navigate, render, renderItinerary } from './render.js'
 import { closeModal, confirmAction, notify } from './ui/modal.js'
 import { layers, metricMenu, settings } from './dialogs/settings.js'
 import { airlines } from './dialogs/airlines.js'
@@ -16,7 +16,7 @@ import { pivots } from './core/statistics.js'
 import { results } from './views/journal.js'
 import { readTrack } from './io/tracks.js'
 import { applyLanguage } from './ui/language.js'
-import { connectGoogle, disconnectGoogle } from './ui/account.js'
+import { connectGoogle, disconnectGoogle, syncNow } from './ui/account.js'
 import { matches } from './core/filter.js'
 import { keyOf } from './core/flights.js'
 
@@ -59,6 +59,25 @@ document.addEventListener('click', async (e) => {
     case 'googleConnect':
       await connectGoogle()
       break
+    case 'syncStart':
+      await connectGoogle(true, (firstLog) => {
+        applyLanguage(prefs.language)
+        if (firstLog) {
+          const { page, status } = landingView()
+          state.filter = { ...initial(), status }
+          state.scheduleFilter = {}
+          state.page = page
+          state.shown = 50
+        }
+        render()
+        if ($('modal').open && $('googleAccount')) settings()
+      })
+      break
+    case 'syncNow':
+    case 'syncKeep':
+      await syncNow(k)
+      break
+    case 'syncStop':
     case 'googleCancel':
     case 'googleSignOut':
       disconnectGoogle(action === 'googleSignOut')
@@ -98,6 +117,7 @@ document.addEventListener('click', async (e) => {
       confirmAction(tr('eraseTitle'), tr('eraseWarning'), 'erase', tr('delete'))
       break
     case 'erase':
+      disconnectGoogle(true)
       if (await commit(blank)) {
         state.filter = initial()
         state.scheduleFilter = {}

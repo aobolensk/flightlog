@@ -1,4 +1,4 @@
-import { prefs } from '../state.js'
+import { defaults, prefs } from '../state.js'
 import russian from '../locales/ru.json' with { type: 'json' }
 
 let db
@@ -23,19 +23,23 @@ export function storeGoogleEmail(email) {
 
 export function loadPrefs() {
   try {
-    Object.assign(prefs, JSON.parse(localStorage.getItem('flightlog.prefs')))
+    Object.assign(prefs, readPrefs())
   } catch {}
+}
 
-  for (const preset of Object.values(prefs.presets)) {
+export function readPrefs() {
+  const saved = { ...defaults, ...JSON.parse(localStorage.getItem('flightlog.prefs')) }
+  for (const preset of Object.values(saved.presets)) {
     for (const key of ['early', 'oneHourPlus', 'short', 'medium', 'long', 'veryLong']) {
       const field = key === 'early' || key === 'oneHourPlus' ? 'punctuality' : 'range'
       if (preset[field] === russian.messages[key]) preset[field] = key
     }
   }
+  return saved
 }
 
-export function storePrefs() {
-  localStorage.setItem('flightlog.prefs', JSON.stringify(prefs))
+export function storePrefs(value = prefs) {
+  localStorage.setItem('flightlog.prefs', JSON.stringify(value))
 }
 
 export async function readLog() {

@@ -1,4 +1,5 @@
 const emailScope = 'https://www.googleapis.com/auth/userinfo.email'
+const driveScope = 'https://www.googleapis.com/auth/drive.appdata'
 const identity = () => window.google?.accounts?.oauth2
 
 export function loadGoogle() {
@@ -23,11 +24,11 @@ export function loadGoogle() {
   })
 }
 
-function requestToken(clientId, hint) {
+function requestToken(clientId, hint, scopes) {
   return new Promise((resolve, reject) => {
     const client = identity().initTokenClient({
       client_id: clientId,
-      scope: 'openid ' + emailScope,
+      scope: scopes.join(' '),
       include_granted_scopes: false,
       callback: resolve,
       error_callback(error) {
@@ -40,16 +41,18 @@ function requestToken(clientId, hint) {
   })
 }
 
-export async function googleSignIn(clientId, hint, signal) {
-  const token = await requestToken(clientId, hint)
+export async function googleSignIn(clientId, hint, signal, sync = false) {
+  const scopes = ['openid', emailScope]
+  if (sync) scopes.push(driveScope)
+  const token = await requestToken(clientId, hint, scopes)
   signal.throwIfAborted()
   if (token.error && token.error !== 'access_denied') throw Error('googleError')
   if (
     token.error ||
     !token.access_token ||
-    !identity().hasGrantedAllScopes(token, 'openid', emailScope)
+    !identity().hasGrantedAllScopes(token, ...scopes)
   )
-    throw Error('googleDenied')
+    throw Error(sync ? 'syncDenied' : 'googleDenied')
 
   const expiresAt = Date.now() + Number(token.expires_in) * 1000
   if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) throw Error('googleError')
@@ -70,5 +73,7 @@ export async function googleSignIn(clientId, hint, signal) {
     expiresAt <= Date.now()
   )
     throw Error('googleError')
-  return { email, expiresAt }
+  if (!sync) return { email, expiresAt }
+  if (!hint || email !== hint) throw Error('syncAccount')
+  return { email, expiresAt, sub, accessToken: token.access_token }
 }

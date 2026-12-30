@@ -1,5 +1,5 @@
 export const defaultMetrics = ['flights', 'distance', 'time', 'airport', 'country', 'airline']
-const defaults = {
+export const defaults = {
   language: 'en',
   threshold: 15,
   accent: '#ffac33',

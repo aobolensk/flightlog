@@ -41,6 +41,26 @@ test('Google sign-in requests email only and returns no token', async (t) => {
   assert.equal(options.redirect, 'error')
 })
 
+test('sync requires app data access and the signed-in account', async (t) => {
+  const { requests, fetch } = google(t)
+  const syncScope = scope + ' https://www.googleapis.com/auth/drive.appdata'
+  function grant(scopes) {
+    const login = googleSignIn('client', user.email, new AbortController().signal, true)
+    const request = requests.pop()
+    assert.equal(request.scope, syncScope)
+    assert.equal(request.include_granted_scopes, false)
+    request.callback({ ...token, scope: scopes })
+    return login
+  }
+  await assert.rejects(grant(scope), /syncDenied/)
+  assert.equal(fetch.mock.callCount(), 0)
+  fetch.mock.mockImplementationOnce(async () => Response.json({ ...user, email: 'other@example.com' }))
+  await assert.rejects(grant(syncScope), /syncAccount/)
+  const account = await grant(syncScope)
+  assert.equal(account.sub, user.sub)
+  assert.equal(account.accessToken, token.access_token)
+})
+
 test('reconnect uses the saved hint and ignores a late grant after cancellation', async (t) => {
   const { requests, fetch } = google(t)
   const controller = new AbortController()

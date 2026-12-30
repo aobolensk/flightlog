@@ -28,6 +28,15 @@ export function csvTable(input) {
   return table
 }
 
+export function validFlightRow(r) {
+  return (
+    /^\d{4}-\d\d-\d\d$/.test(r.Date) &&
+    Number.isFinite(Date.parse(r.Date)) &&
+    new Date(r.Date).toISOString().slice(0, 10) === r.Date &&
+    [r.From, r.To, r['Diverted To'] || r.To].every((v) => /^[A-Z0-9]{3,4}$/.test(v))
+  )
+}
+
 export function parseCSV(input) {
   const table = csvTable(input)
   const names = table.shift() || []
@@ -46,13 +55,7 @@ export function parseCSV(input) {
   return table.map((values, i) => {
     const r = Object.fromEntries(names.map((k, j) => [k, values[j] || '']))
     for (const k of ['Airline', 'From', 'To', 'Diverted To']) r[k] = (r[k] || '').toUpperCase()
-    const invalid =
-      values.length !== names.length ||
-      !/^\d{4}-\d\d-\d\d$/.test(r.Date) ||
-      !Number.isFinite(Date.parse(r.Date)) ||
-      new Date(r.Date).toISOString().slice(0, 10) !== r.Date ||
-      ![r.From, r.To, r['Diverted To'] || r.To].every((v) => /^[A-Z0-9]{3,4}$/.test(v))
-    if (invalid) throw Error(tr('csvRow', i + 1))
+    if (values.length !== names.length || !validFlightRow(r)) throw Error(tr('csvRow', i + 1))
     return r
   })
 }

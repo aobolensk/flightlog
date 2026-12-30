@@ -7,10 +7,16 @@ import { unique } from './core/aggregate.js'
 import { demoRows } from './core/demo.js'
 
 let pendingWrite = Promise.resolve()
+let onSave
+
+export function watchSaves(handler) {
+  onSave = handler
+}
 
 export function savePrefs() {
   try {
     storePrefs()
+    onSave?.()
   } catch {
     notify(tr('prefsError'))
   }
@@ -24,6 +30,7 @@ export function commit(update) {
       state.log = data
       state.demo = false
       rebuild()
+      onSave?.()
       return true
     } catch {
       notify(tr('saveError'))

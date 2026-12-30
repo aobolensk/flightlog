@@ -47,24 +47,29 @@ export function readTrack(text, filename) {
         }
       }
   }
-  if (
-    !segments.length ||
-    segments.some(
-      (seg) =>
-        seg.length < 2 ||
-        seg.some(
-          ([x, y, z, time]) =>
-            !Number.isFinite(x) ||
-            !Number.isFinite(y) ||
-            Math.abs(x) > 180 ||
-            Math.abs(y) > 90 ||
-            (z != null && !Number.isFinite(z)) ||
-            (time != null && !Number.isFinite(new Date(time).getTime())),
-        ),
-    )
-  )
-    throw Error(tr('trackFormat'))
+  if (!validTrack(segments)) throw Error(tr('trackFormat'))
   return segments
+}
+
+function validPoint(point) {
+  if (!Array.isArray(point)) return false
+  const [x, y, z, time] = point
+  return (
+    Number.isFinite(x) &&
+    Math.abs(x) <= 180 &&
+    Number.isFinite(y) &&
+    Math.abs(y) <= 90 &&
+    (z == null || Number.isFinite(z)) &&
+    (time == null || (Number.isFinite(time) && Number.isFinite(new Date(time).getTime())))
+  )
+}
+
+export function validTrack(segments) {
+  return (
+    Array.isArray(segments) &&
+    segments.length > 0 &&
+    segments.every((seg) => Array.isArray(seg) && seg.length >= 2 && seg.every(validPoint))
+  )
 }
 
 function parseGPX(text) {
