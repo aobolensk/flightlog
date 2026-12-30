@@ -28,7 +28,7 @@ function legend({ max, upcoming }, full) {
       : ''
   return `<div class="key">${icon('flights', 17)} ${tr('flightTotal')} ${state.view.length}
     <b>${distance(total(state.view, 'km'))}</b>${planned}${density}${delay}
-    ${btn('export', icon('download', 16) + ' GPX', 'link')}
+    ${btn('export', icon('download', 16) + ' ' + tr('export'), 'link')}
   </div>`
 }
 

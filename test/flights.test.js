@@ -35,9 +35,20 @@ test('statistics deduplicate airports and ignore unknown arrival delays', () => 
   assert.equal(onTime([items[2]]), null)
 })
 
-test('GPX distinguishes an estimate from a recorded track and converts feet to meters', () => {
+test('GPX skips estimated routes and preserves ADS-B credit', () => {
+  const log = blank()
+  const estimated = flight(row, 0, log)
+  assert.equal(gpx([estimated]), null)
+
+  log.tracks[estimated.key] = { source: 'adsb', segments: [[[1, 2], [3, 4]]] }
+  const recorded = flight(row, 0, log)
+  const xml = gpx([estimated, recorded])
+  assert.equal(xml, gpx([recorded]))
+  assert.match(xml, /ADS-B observations from adsb\.lol/)
+})
+
+test('GPX exports uploaded tracks and converts feet to meters', () => {
   const f = flight(row, 0, blank())
-  assert.match(gpx([f]), /Estimated great-circle route/)
   const csv = 'Timestamp,Position,Altitude\n100,"51.46,-0.46",10000\n115,"51.45,-0.47",12000'
   const track = readTrack(csv, 'track.csv')
   const xml = gpx([{ ...f, track }])

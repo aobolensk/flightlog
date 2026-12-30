@@ -1,4 +1,5 @@
 import { encodeCSV } from '../io/csv.js'
+import { gpx, recordedFlights } from '../io/gpx.js'
 import { scheduledMinutes } from '../core/upcoming.js'
 import { dimensions, tr } from '../i18n.js'
 import { state } from '../state.js'
@@ -7,7 +8,7 @@ import { modal } from '../ui/modal.js'
 import { btn } from '../ui/controls.js'
 import { icon } from '../ui/icons.js'
 
-export function download(name, data, type) {
+function download(name, data, type) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([data], { type }))
   a.download = name
@@ -17,6 +18,11 @@ export function download(name, data, type) {
 
 function csvFile(name, rows) {
   download(name + '.csv', encodeCSV(rows), 'text/csv;charset=utf-8')
+}
+
+export function gpxFile(name, flights) {
+  const xml = gpx(flights)
+  if (xml) download(name + '.gpx', xml, 'application/gpx+xml')
 }
 
 export function tableCSV() {
@@ -41,15 +47,17 @@ export function tableCSV() {
 }
 
 export function exportMenu() {
-  const ready = state.view.filter((f) => f.km != null),
-    actual = ready.filter((f) => f.track),
-    all = state.flights.filter((f) => f.km != null)
+  const selected = recordedFlights(state.view).length,
+    all = recordedFlights(state.flights).length,
+    missing = state.view.filter((f) => f.km == null).length,
+    estimated = state.view.length - selected - missing
+  const gpxLabel = (key, count) => `${icon('download')} ${tr(key)} (${count})`
   modal(
     tr('exportSelection'),
-    `<p>${tr('exportSummary', state.view.length, actual.length, ready.length - actual.length)}</p>
-    ${ready.length !== state.view.length ? `<p class="bad">${tr('missingCoords', state.view.length - ready.length)}</p>` : ''}
-    ${ready.length ? btn('gpxAll', icon('download') + ' ' + tr('gpxSelection') + ' (' + ready.length + ')', 'btn primary') : ''}
-    ${all.length > ready.length ? btn('gpxLog', icon('download') + ' ' + tr('gpxAll') + ' (' + all.length + ')', 'btn') : ''}
+    `<p>${tr('exportSummary', state.view.length, selected, estimated)}</p>
+    ${missing ? `<p class="bad">${tr('missingCoords', missing)}</p>` : ''}
+    ${selected ? btn('gpxAll', gpxLabel('gpxSelection', selected), 'btn primary') : ''}
+    ${all > selected ? btn('gpxLog', gpxLabel('gpxAll', all), 'btn') : ''}
     <small>${tr('gpxInfo')}</small>
     ${state.view.length ? btn('csvOut', icon('download') + ' ' + tr('flightsCSV'), 'btn') : ''}
     <small>${tr('csvInfo')}</small>`,

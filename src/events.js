@@ -10,8 +10,7 @@ import { eligible } from './io/archive.js'
 import { tr } from './i18n.js'
 import { commit, rebuild, savePrefs } from './logbook.js'
 import { coords, details, setTrack } from './dialogs/details.js'
-import { download, exportMenu, exportRows, tableCSV } from './dialogs/export.js'
-import { gpx } from './io/gpx.js'
+import { exportMenu, exportRows, gpxFile, tableCSV } from './dialogs/export.js'
 import { filters } from './dialogs/filters.js'
 import { pivots } from './core/statistics.js'
 import { results } from './views/journal.js'
@@ -136,26 +135,14 @@ document.addEventListener('click', async (e) => {
     case 'clearTrack':
       await setTrack(null)
       break
-    case 'gpx':
-      download(
-        state.current.date +
-          '-' +
-          state.current.from +
-          '-' +
-          state.current.to +
-          (state.current.track ? '' : '-estimated') +
-          '.gpx',
-        gpx([state.current]),
-        'application/gpx+xml',
-      )
+    case 'gpx': {
+      const f = state.current
+      gpxFile(`${f.date}-${f.from}-${f.to}`, [f])
       break
+    }
     case 'gpxLog':
     case 'gpxAll':
-      download(
-        'Flightlog.gpx',
-        gpx((action === 'gpxLog' ? state.flights : state.view).filter((f) => f.km != null)),
-        'application/gpx+xml',
-      )
+      gpxFile('Flightlog', action === 'gpxLog' ? state.flights : state.view)
       break
     case 'export':
       exportMenu()
@@ -256,8 +243,10 @@ document.addEventListener('change', async (e) => {
       const key = state.current?.key
       if (!key) return
       const dialog = $('modal').firstElementChild
+      const demo = state.demo
       try {
-        await setTrack(readTrack(await file.text(), file.name), key, dialog)
+        const text = await file.text()
+        if (state.demo === demo) await setTrack(readTrack(text, file.name), key, dialog)
       } catch (err) {
         notify(err.message)
       }

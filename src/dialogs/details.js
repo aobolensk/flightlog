@@ -28,7 +28,7 @@ import { eligible } from '../io/archive.js'
 import { dimLabel } from '../core/statistics.js'
 import { mapView } from '../map/canvas.js'
 import { mapData } from '../map/routes.js'
-import { commit } from '../logbook.js'
+import { commit, rebuild } from '../logbook.js'
 import { render } from '../render.js'
 
 function slotTime(s, f) {
@@ -124,17 +124,37 @@ function flightTimeline(f, seat) {
     </div>`
 }
 
+function trackDetails(f) {
+  const summary = (source, action) => `<div class="between wrap">
+    <div><b>${distance(f.km)}</b><small class="track-source">${tr(source)}</small></div>
+    ${action}
+  </div>
+  ${state.demo ? `<small>${tr('demoTrack')}</small>` : ''}`
+  const upload = (label, cls) =>
+    btn('track', icon('import', 16) + tr(label) + ' (GPX, CSV, KML)', cls)
+
+  if (!f.track) {
+    const source = f.status === 'flown' ? 'estimate' : 'unconfirmed'
+    const lookup =
+      !state.demo && eligible(f)
+        ? btn('lookupOne', icon('download', 16) + tr('findTracks'), 'btn')
+        : ''
+    return summary(source, upload('attachFile', 'btn primary')) + lookup
+  }
+
+  const download = btn('gpx', icon('download', 16) + ' GPX', 'btn primary')
+  const points = f.track.reduce((sum, segment) => sum + segment.length, 0)
+  return `${summary(f.adsb ? 'adsb' : 'uploaded', download)}
+    ${elevationProfile(f.track)}
+    <div class="between"><small>${tr('pointCount')} ${num(points)}</small>${btn('dropTrack', tr('removeTrack'), 'link danger')}</div>
+    ${f.adsb ? `<small>${archiveSource}</small>` : ''}
+    ${upload('replaceFile', 'btn')}`
+}
+
 export function details(i) {
   const f = (state.current = flight(state.log.rows[i], i, state.log)),
     r = f.r
   const upcoming = isUpcoming(f)
-  const source = f.adsb
-    ? tr('adsb')
-    : f.track
-      ? tr('uploaded')
-      : f.status === 'flown'
-        ? tr('estimate')
-        : tr('unconfirmed')
   const flightNumber = f.no.toLowerCase().replace(/\s/g, '')
   const seat = unique([r.Seat, r['Seat Type'] ? translate(r['Seat Type']) : '']).join(' / ')
   modal(
@@ -142,11 +162,7 @@ export function details(i) {
     `
     ${upcoming ? scheduleHeader(f) : routeHeader(f)}
     <div class="mini">${canvasHTML()}</div>
-    <div class="between wrap"><div><b>${distance(f.km)}</b><small class="track-source">${source}</small></div>${f.km != null ? btn('gpx', icon('download', 16) + ' GPX', 'btn primary') : ''}</div>
-    ${f.track ? elevationProfile(f.track) + `<div class="between"><small>${tr('pointCount')} ${num(f.track.reduce((s, v) => s + v.length, 0))}</small>${btn('dropTrack', tr('removeTrack'), 'link danger')}</div>` : ''}
-    ${f.adsb ? `<small>${archiveSource}</small>` : ''}
-    ${!state.demo && eligible(f) ? btn('lookupOne', icon('download', 16) + tr('findTracks'), 'btn') : ''}
-    ${state.demo ? '' : btn('track', icon('import', 16) + (f.track ? tr('replaceFile') : tr('attachFile')) + ' (GPX, CSV, KML)', 'btn')}
+    ${trackDetails(f)}
     ${!upcoming && !state.demo && /^[a-z0-9]{2}\d{1,5}[a-z]?$/.test(flightNumber) ? `<small><a href="https://www.flightradar24.com/data/flights/${flightNumber}/" target="_blank" rel="noreferrer">${tr('fr24Info')}</a></small>` : ''}
     ${upcoming ? scheduleTicket(f, seat) : flightTimeline(f, seat)}
     ${r.PNR ? `<details><summary>${tr('showPNR')}</summary><b>${esc(r.PNR)}</b></details>` : ''}
@@ -210,18 +226,21 @@ export async function setTrack(
   key = state.current?.key,
   dialog = $('modal').firstElementChild,
 ) {
-  if (
-    await commit((log) => {
-      if (!log.rows.some((row) => keyOf(row) === key)) return null
-      const tracks = { ...log.tracks }
-      if (data) tracks[key] = data
-      else delete tracks[key]
-      return { ...log, tracks }
-    })
-  ) {
-    render()
-    refreshDetails(key, dialog)
+  function update(log) {
+    if (!log.rows.some((row) => keyOf(row) === key)) return null
+    const tracks = { ...log.tracks }
+    if (data) tracks[key] = data
+    else delete tracks[key]
+    return { ...log, tracks }
   }
+  if (state.demo) {
+    const log = update(state.log)
+    if (!log) return
+    state.log = log
+    rebuild()
+  } else if (!(await commit(update))) return
+  render()
+  refreshDetails(key, dialog)
 }
 
 function refreshDetails(key, dialog) {
