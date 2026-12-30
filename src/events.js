@@ -17,6 +17,7 @@ import { pivots } from './core/statistics.js'
 import { results } from './views/journal.js'
 import { readTrack } from './io/tracks.js'
 import { applyLanguage } from './ui/language.js'
+import { connectGoogle, disconnectGoogle } from './ui/account.js'
 import { matches } from './core/filter.js'
 import { keyOf } from './core/flights.js'
 
@@ -55,6 +56,13 @@ document.addEventListener('click', async (e) => {
       break
     case 'settings':
       settings()
+      break
+    case 'googleConnect':
+      await connectGoogle()
+      break
+    case 'googleCancel':
+    case 'googleSignOut':
+      disconnectGoogle(action === 'googleSignOut')
       break
     case 'airlines':
       airlines()

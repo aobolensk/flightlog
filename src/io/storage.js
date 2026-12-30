@@ -3,6 +3,23 @@ import russian from '../locales/ru.json' with { type: 'json' }
 
 let db
 const logStorageKey = 'flightlog.data'
+const googleEmailKey = 'flightlog.googleEmail'
+
+export function watchGoogleEmail(onChange) {
+  window.addEventListener('storage', (event) => {
+    if (event.key === googleEmailKey || event.key === null) onChange(event.newValue || '')
+  })
+  try {
+    return localStorage.getItem(googleEmailKey) || ''
+  } catch {
+    return ''
+  }
+}
+
+export function storeGoogleEmail(email) {
+  if (email) localStorage.setItem(googleEmailKey, email)
+  else localStorage.removeItem(googleEmailKey)
+}
 
 export function loadPrefs() {
   try {

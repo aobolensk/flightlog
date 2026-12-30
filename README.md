@@ -10,6 +10,10 @@ The build copies airline logos from Soaring Symbols and Simple Icons into
 Edit `src/` with `npm run dev` running. Reload the page after changes.
 Run `npm test` to check your changes.
 
+To enable Google sign-in, authorize your GitHub Pages origin in the
+[Google web client](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
+and set the repository Actions secret `GOOGLE_CLIENT_ID` to its client ID.
+
 The bundled airport catalog uses airportsdata, OurAirports, OpenTravelData and GeoNames.
 The [refresh script](scripts/airports.js) checks every airport code from its source files.
 Create the GeoNames input with [the extractor](scripts/geonames-airports.py).

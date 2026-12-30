@@ -27,9 +27,12 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Assemble site
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
         run: |
           mkdir _site
-          cp index.html favicon.ico _site/
+          envsubst '$GOOGLE_CLIENT_ID' < index.html > _site/index.html
+          cp favicon.ico _site/
           cp -R dist _site/dist
           mkdir _site/assets
           # Third-party licenses and attribution must ship with the deployed copy

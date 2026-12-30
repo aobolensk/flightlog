@@ -1,6 +1,7 @@
 import { prefs, routeColors, state } from '../state.js'
 import { eligible } from '../io/archive.js'
 import { modal } from '../ui/modal.js'
+import { setupAccount } from '../ui/account.js'
 import { languages, metrics, tr } from '../i18n.js'
 import { $, archiveSource, btn, drop, selectField, tabs } from '../ui/controls.js'
 import { icon } from '../ui/icons.js'
@@ -10,7 +11,8 @@ export function settings() {
   const missingTracks = state.flights.filter(eligible).length
   modal(
     tr('settings'),
-    `<div class="between"><b>${tr('language')}</b>${drop('language', languages, prefs.language, tr('language'))}</div>
+    `<div id="googleAccount" class="stack" aria-live="polite" hidden></div>
+    <div class="between"><b>${tr('language')}</b>${drop('language', languages, prefs.language, tr('language'))}</div>
     <div class="between"><b>${tr('appearance')}</b>${tabs('theme', { dark: tr('dark'), light: tr('light') }, prefs.theme)}</div>
     <div class="stack"><b>${tr('accent')}</b><div class="row wrap">${routeColors.map((c) => `<button class="swatch ${prefs.accent === c ? 'selected' : ''}" data-action="accent:${c}" aria-label="${tr('color')} ${c}" style="--color:${c}">${prefs.accent === c ? icon('check') : ''}</button>`).join('')}</div></div>
     <div class="between"><b>${tr('threshold')}</b>${drop('threshold', Object.fromEntries([5, 10, 15, 30].map((n) => [n, n + ' ' + tr('minute')])), prefs.threshold, tr('threshold'))}</div>
@@ -35,6 +37,7 @@ export function settings() {
       <p><a target="_blank" rel="noreferrer" href="https://www.topografix.com/GPX/1/1/">GPX 1.1</a></p>
     </div></details>`,
   )
+  setupAccount()
 }
 
 export function layers() {

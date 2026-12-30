@@ -4,10 +4,11 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://kvzqttvc2n.eu-west-1.aws.clickhouse-staging.com; form-action 'none'; base-uri 'none'"
+      content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; img-src 'self' data:; connect-src https://kvzqttvc2n.eu-west-1.aws.clickhouse-staging.com https://accounts.google.com/gsi/ https://openidconnect.googleapis.com/v1/userinfo; form-action 'none'; base-uri 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0c0e12" />
+    <meta name="google-client-id" content="$GOOGLE_CLIENT_ID" />
     <title>Flightlog</title>
     <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" />
     <link rel="stylesheet" href="./dist/styles/app.css" />
